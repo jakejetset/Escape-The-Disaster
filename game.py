@@ -1,0 +1,243 @@
+# ================================================================
+# ESCAPE THE DISASTER - INTERACTIVE STORY GAME
+# ================================================================
+
+# ------------------------------------------------
+# SECTION 1 — IMPORTS AND PAGE SETUP
+# ------------------------------------------------
+
+import os
+import random 
+import streamlit as st
+from dotenv import load_dotenv
+from google import genai
+
+if load_dotenv is not None:
+    load_dotenv()
+
+
+api_key = os.getenv("GEMINI_API_KEY")
+client = genai.Client(api_key=api_key) if api_key and genai is not None else None
+
+st.set_page_config(page_title="Escape The Disaster", page_icon= "🛟", layout="centered")
+st.title("Escape The Disaster")
+
+
+# ------------------------------------------------
+# SECTION 2 — GAME SETUP AND NAVIGATION
+# ------------------------------------------------
+
+# Initialise Values Once Only
+if "game_started" not in st.session_state:
+    st.session_state.game_started = False
+
+# Function - Starting Game
+def start_game(name):
+   st.session_state.game_started = True
+   st.session_state.player_name = name
+   st.session_state.health = 50
+   st.session_state.max_health = 50
+   st.session_state.inventory = []
+   st.session_state.scenes = [
+       "engine_room",
+       "ballroom",
+       "dining_hall",
+       "deck",
+       "cabin",
+       "bridge"
+   ]
+   st.session_state.scene_number = 0
+   st.session_state.result_type = ""
+   st.session_state.result_message = ""
+   st.session_state.result_value = ""
+   st.session_state.action_complete = False
+
+
+def restart_game():
+    st.session_state.clear()
+    st.rerun()
+
+
+def get_current_room():
+    return st.session_state.rooms[st.session_state.room_number]
+
+
+def continue_game():
+    #Add 1 to your room_number variable
+    #set your results and action_complete to false
+
+    st.rerun()
+
+
+def set_result(result_type, message, value=""):
+   """Save the outcome so it remains visible after a rerun."""
+    st.rerun()
+
+# ------------------------------------------------
+# SECTION 3 — PLAYER HELPERS
+
+# ------------------------------------------------
+# def take_damage(amount):
+
+# def heal_player(amount):
+
+# def add_item(item):
+ 
+# def has_item(item):
+   
+# def remove_item(item):
+
+
+
+# ------------------------------------------------
+# SECTION 4 — GEMINI STORY FUNCTION
+# ------------------------------------------------
+def generate_story(room, action, outcome, fallback_message):
+   #To help create the story you can pass in the room, action and outcome.
+   #Remember you code the decision and Gemini is just helping to narrate it
+
+    # if client is None:
+    #     return fallback_message
+
+    
+#    prompt = f"""
+
+
+# Player: 
+# Room: 
+# Health / Energy: 
+# Inventory: 
+
+# Action:
+# {action}
+
+# Outcome:
+# {outcome}
+
+# Describe what happens in 30-50 words.
+
+##This is where you can you extra contraints such as:
+
+# Do not change health or inventory.
+# Do not introduce new choices.
+
+
+    try:
+        interaction = client.interactions.create(
+            model="gemini-3.5-flash-lite",
+            input=prompt,
+            generation_config={"thinking_level": "minimal"}
+        )
+        if interaction.output_text:
+            return interaction.output_text
+        return fallback_message
+    except Exception as error:
+        st.error(f"Gemini error: {error}")
+        return fallback_message
+
+
+# ------------------------------------------------
+# SECTION 5 — GAME MECHANICS
+#---------------------------------------------
+def roll_dice():
+
+
+
+# ------------------------------------------------
+# SECTION 6 — DISPLAY FUNCTIONS
+
+# ------------------------------------------------
+def show_room(title, description):
+
+def show_player_info():
+ 
+def show_result():
+    kind = st.session_state.result_type
+    value = st.session_state.result_value
+
+    if kind == "item":
+        st.success(f"🎒 NEW ITEM: {value}")
+    elif kind == "damage":
+        st.error(f"💔 DAMAGE: You lose {value} health.")
+    elif kind == "heal":
+        st.success(f"💚 HEALED: You recover {value} health.")
+    elif kind == "success":
+        st.success("✅ Success!")
+    else:
+        st.info("The journey continues...")
+
+    st.write(st.session_state.result_message)
+
+
+def show_continue_button(text="Continue"):
+    if st.button(text):
+        continue_game()
+
+
+# ------------------------------------------------
+# SECTION 7 — START SCREEN
+# ------------------------------------------------
+
+if "game_started" not in st.session_state:
+    st.session_state.game_started = False
+
+if not st.session_state.game_started:
+    #This is where you put the introduction to your game
+    #Ask the player for their name and any other details you want
+    #Dont let them carry on until they have entered their detailed
+
+
+# ------------------------------------------------
+# SECTION 8 — MAIN GAME
+
+# ------------------------------------------------
+else:
+     #The game will start/ carry on from here
+
+
+    if st.session_state.health <= 0:
+       #Game-over check: if health is zero, stop the game.
+        if st.button("🔄 Try Again"):
+            restart_game()
+        st.stop()
+
+# =====================================
+# SCENE 1
+# =====================================
+
+    if room == "":
+        #introduce the room (maybe using a function like show_room()?)
+        #check if they havent completed the room
+        # if not st.session_state.action_complete:
+
+            #Give them their options
+            #set the result
+        #else:
+            #show the result
+            #allow them to continue
+        
+# =====================================
+# SCENE 2
+# =====================================
+   
+    elif room == "":
+     
+# =====================================
+# SCENE 3
+# =====================================
+
+    elif room == "":
+# =====================================
+# SCENE 4
+# =====================================
+  
+    elif room == "":
+      
+# =====================================
+# SCENE 5
+# =====================================
+    elif room == "":
+       
+    
+
+
