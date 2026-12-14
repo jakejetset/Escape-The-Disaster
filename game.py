@@ -52,26 +52,54 @@ def start_game(name):
    st.session_state.result_value = ""
    st.session_state.action_complete = False
 
-
+# Function - Restarting The Game
 def restart_game():
     st.session_state.clear()
     st.rerun()
 
+# Function - Getting The Current Scene
+def get_current_scene():
+    return st.session_state.scenes[st.session_state.scene_number]
 
-def get_current_room():
-    return st.session_state.rooms[st.session_state.room_number]
-
-
+# Function Continuing The Game
 def continue_game():
-    #Add 1 to your room_number variable
-    #set your results and action_complete to false
-
+    st.session_state.scene_number += 1
+    st.session_state.action_complete = False
+    st.session_state.result_type = ""
+    st.session_state.result_message = ""
+    st.session_state.result_value = ""
     st.rerun()
 
+if not st.session_state.game_started:
+    st.write("You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
 
+# Functions - Results
 def set_result(result_type, message, value=""):
    """Save the outcome so it remains visible after a rerun."""
+    st.session_state.result_type = result_type
+    st.session_state.result_message = message
+    st.session_state.result_value = value
+    st.session_state.action_complete = True
     st.rerun()
+
+def show_results():
+    kind = st.session_state.result_type
+    message = st.session_state.result_message
+    if kind == "item":
+        st.success(f"NEW ITEM: {st.session_state.result_value}")
+        st.write(message)
+    elif kind == "success":
+        st.success(message)
+    else:
+        st.info(message)
+
+def show_continue_button(text = "Continue"):
+    if st.button(text):
+        continue_game()
+
+def add_item(item):
+    if item not in st.session_state.inventory:
+        st.session_state.inventory.append(item)
 
 # ------------------------------------------------
 # SECTION 3 — PLAYER HELPERS
@@ -145,11 +173,23 @@ def roll_dice():
 
 # ------------------------------------------------
 # SECTION 6 — DISPLAY FUNCTIONS
-
 # ------------------------------------------------
 def show_room(title, description):
+    st.header(title)
+    st.write(description)
 
 def show_player_info():
+    st.subheader(f" {st.session_state.player_name}")
+    leftCol, rightCol = st.columns(2)
+    with leftCol:
+        st.write(f"Health: {st.session_state.health} / {st.session_state.max_health}")
+    with rightCol:
+        st.write(f"Inventory: {', '.join(st.session_state.inventory)}")
+    st.caption(
+        f"Scene {st.session_state.scene_number + 1}"
+        f" of {len(st.session_state.scenes)}"
+    )
+    st.divider()
  
 def show_result():
     kind = st.session_state.result_type
@@ -167,7 +207,6 @@ def show_result():
         st.info("The journey continues...")
 
     st.write(st.session_state.result_message)
-
 
 def show_continue_button(text="Continue"):
     if st.button(text):
