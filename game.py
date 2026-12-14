@@ -9,6 +9,7 @@
 import os
 import random 
 import streamlit as st
+import time
 from dotenv import load_dotenv
 from google import genai
 
@@ -70,8 +71,6 @@ def continue_game():
     st.session_state.result_value = ""
     st.rerun()
 
-if not st.session_state.game_started:
-    st.write("You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
 
 # Functions - Results
 def set_result(result_type, message, value=""):
@@ -167,8 +166,27 @@ def generate_story(room, action, outcome, fallback_message):
 # ------------------------------------------------
 # SECTION 5 — GAME MECHANICS
 #---------------------------------------------
-def roll_dice():
+DICE_FACES = {
+    1: "⚀",
+    2: "⚁",
+    3: "⚂",
+    4: "⚃",
+    5: "⚄",
+    6: "⚅",
+}
 
+def roll_dice():
+    result = random.randint(1, 6)
+    display = st.empty()
+
+    for _ in range(10):
+        rolling_face = random.choice(list(DICE_FACES.values()))
+        display.markdown(f"# {rolling_face}")
+        time.sleep(0.08)
+
+    display.markdown(f"# {DICE_FACES[result]}")
+    st.caption(f"You rolled a {result}")
+    return result
 
 
 # ------------------------------------------------
@@ -221,9 +239,22 @@ if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
 if not st.session_state.game_started:
-    #This is where you put the introduction to your game
-    #Ask the player for their name and any other details you want
-    #Dont let them carry on until they have entered their detailed
+    st.write("You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
+
+    st.subheader("Choose Your Character: ")
+    entered_name = st.text_input("What is your name? ")
+    if st.button("Start Adventure!"):
+        if entered_name.strip():
+            st.session_state.name = entered_name.strip()
+            start_game(entered_name.strip())
+            st.rerun()
+        else:
+            st.warning("Please enter your name first.")
+
+else:
+    show_player_info()
+    scene = get_current_scene()
+
 
 
 # ------------------------------------------------
