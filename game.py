@@ -45,7 +45,8 @@ def start_game(name):
        "dining_hall",
        "deck",
        "cabin",
-       "bridge"
+       "bridge",
+       "lifeboat"
    ]
    st.session_state.scene_number = 0
    st.session_state.result_type = ""
@@ -247,6 +248,8 @@ def show_continue_button(text="Continue"):
 if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
+st.image = ("images/Start-Screen.jpeg")
+
 if not st.session_state.game_started:
     st.write("Welcome! Can You Escape The Disaster and Make It To The Lifeboat? ")
 
@@ -280,6 +283,7 @@ else:
 
     if scene == "cabin":
         show_room("🚢 The Cabin", "\n📢 You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
+        st.image = ("images/The-Cabin.jpeg")
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
@@ -309,21 +313,27 @@ else:
     elif scene == "corridor":
      
 # =====================================
-# SCENE 3
+# SCENE 3 - The Dining Hall
 # =====================================
 
-    elif room == "":
+    elif scene == "dining_hall":
 # =====================================
-# SCENE 4
+# SCENE 4 - The Engine Room
 # =====================================
   
-    elif room == "":
+    elif scene == "engine_room":
       
 # =====================================
-# SCENE 5
+# SCENE 5 - The Ballroom
 # =====================================
-    elif room == "":
+    elif scene == "ballroom":
        
-    
+# =====================================
+# SCENE 6 - The Deck
+# =====================================
+    elif scene == "deck":
 
-
+# =====================================
+# SCENE 7 - The Lifeboat
+# =====================================
+    elif scene == "lifeboat":
