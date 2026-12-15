@@ -129,7 +129,7 @@ def generate_story(scene, action, outcome, fallback_message):
 
     inventory_text = ", ".join(st.session_state.inventory)
     
-   prompt = f"""
+    prompt = f"""
 You are a storyteller for a sea disaster adventure game, inspired by the Titanic disaster, called Escape The Disaster.
 
 Player: {st.session_state.player_name}
@@ -189,6 +189,14 @@ def roll_dice():
     st.caption(f"You rolled a {result}")
     return result
 
+def show_death_animation():
+    display = st.empty()
+
+    for frame in ["💔", "🪦", "💀"]:
+        display.markdown(f"# {frame}")
+        time.sleep(0.25)
+
+    st.error("Game Over!")
 
 # ------------------------------------------------
 # SECTION 6 — DISPLAY FUNCTIONS
@@ -223,7 +231,7 @@ def show_result():
     elif kind == "success":
         st.success("✅ Success!")
     else:
-        st.info("The journey continues...")
+        st.info("The struggle continues...")
 
     st.write(st.session_state.result_message)
 
@@ -240,7 +248,7 @@ if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
 if not st.session_state.game_started:
-    st.write("You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
+    st.write("Welcome! Can You Escape The Disaster and Make It To The Lifeboat? ")
 
     st.subheader("Choose Your Character: ")
     entered_name = st.text_input("What is your name? ")
@@ -267,25 +275,38 @@ else:
         st.stop()
 
 # =====================================
-# SCENE 1
+# SCENE 1 - The Cabin
 # =====================================
 
-    if room == "cabin":
-        #introduce the room (maybe using a function like show_room()?)
-        #check if they havent completed the room
-        # if not st.session_state.action_complete:
+    if scene == "cabin":
+        show_room("🚢 The Cabin", "\n📢 You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("🚪 Go outside and see what's happening."):
+                    outcome = "You leave the cabin to investigate further."
+                    story = generate_story("The Cabin", "open the door and see what's happening", outcome, "You head into the corridor.")
+                    set_result("success", story)
+                    st.rerun()
+                    show_continue_button()
+            with right:
+                if st.button("🔊 Wait for an announcement."):
+                    outcome = "You choose to wait and see if an announcement comes."
+                    story = generate_story("The Cabin", "wait and see if there is an announcement about what's going on", outcome, "You stay in your cabin.")
+                    set_result("failure", story)
+                    st.stop()
+                    show_death_animation()
 
-            #Give them their options
-            #set the result
-        #else:
-            #show the result
-            #allow them to continue
+                    st.divider()
+                    if st.button("🔄 Play Again"):
+                        restart_game()
+                    
         
 # =====================================
-# SCENE 2
+# SCENE 2 - The Corridor
 # =====================================
    
-    elif room == "":
+    elif scene == "corridor":
      
 # =====================================
 # SCENE 3
