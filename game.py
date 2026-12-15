@@ -38,6 +38,9 @@ def start_game(name):
    st.session_state.player_name = name
    st.session_state.health = 50
    st.session_state.max_health = 50
+   st.session_state.has_hammer = False
+   st.session_state.has_screwdriver = False
+   st.session_state.has_spanner = False
    st.session_state.inventory = []
    st.session_state.scenes = [
        "engine_room",
@@ -343,16 +346,66 @@ else:
 # SCENE 3 - The Dining Hall
 # =====================================
     elif scene == "dining_hall":
+        show_room("The Dining Hall", "\nYou enter the dining hall. \nSome passengers are still eating. \nOthers are wondering what's happening too.")
+        st.image = ("images/The-Dining-Hall.jpeg")
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("Stop and grab something to eat."):
+                    outcome = "The player stops to eat some food."
+                    story = generate_story("The Dining Hall", "stop quickly for some food because you haven't eaten yet", outcome, "You feel better after some food and stronger.")
+                    heal_player(10)
+                    set_result("success", story)
+                    st.rerun()
+            with right:
+                if st.button("Keep going!"):
+                    outcome = "The player ignores the food in a panic and keep going."
+                    story = generate_story("The Dining Hall", "ignore the food in a panic to escape", outcome, "You feel weak - so much running on an empty stomach.")
+                    take_damage(15)
+                    set_result("failure", story)
+                    st.rerun()
+        else: 
+            show_result()
+            show_continue_button()
+                    
 
 # =====================================
 # SCENE 4 - The Engine Room
 # =====================================
     elif scene == "engine_room":
+        show_room("The Engine Room", "\nYou have headed down to the engine room to see why the ship isn't moving anymore.")
+        st.image = ("images/The-Engine-Room.jpeg")
+        if not st.session_state.action_complete:
+            left, middle, right = st.columns(3)
+            with left:
+                if st.button("Take the screwdriver."):
+                    outcome = "The player puts the screwdriver in their pocket."
+                    story = generate_story("The Engine Room", "puts screwdriver in pocket", outcome, "The screwdriver sticks in your leg when you run and you start bleeding.")
+                    take_damage(15)
+                    set_result("item", "You have picked up the screwdriver.", "Screwdriver")
+                    st.rerun()
+            with middle:
+                if st.button("Take the hammer."):
+                    outcome = "The player puts the hammer in their pocket."
+                    story = generate_story("The Engine Room", "puts hammer in pocket", outcome, "The player has a useful tool.")
+                    set_result("item", "You have picked up the hammer - that could be useful!", "Hammer")
+                    st.rerun()
+            with right:
+                if st.button("Leave both."):
+                    outcome = "The player chooses to leave both items."
+                    story = generate_story("The Engine Room", "decides to leave both items behind", outcome, "The player leaves empty-handed, clearly underestimating the severity of the situation.")
+                    take_damage(5)
+                    set_result("failure", story)
+                    st.rerun()
+        else:
+            show_result()
+            show_continue_button()
       
 # =====================================
 # SCENE 5 - The Ballroom
 # =====================================
     elif scene == "ballroom":
+        show_room("The Ballroom")
        
 # =====================================
 # SCENE 6 - The Deck
