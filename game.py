@@ -89,6 +89,7 @@ def show_results():
         st.write(message)
     elif kind == "success":
         st.success(message)
+    
     else:
         st.info(message)
 
@@ -122,36 +123,33 @@ def remove_item(item):
 # ------------------------------------------------
 # SECTION 4 — GEMINI STORY FUNCTION
 # ------------------------------------------------
-def generate_story(room, action, outcome, fallback_message):
-   #To help create the story you can pass in the room, action and outcome.
-   #Remember you code the decision and Gemini is just helping to narrate it
+def generate_story(scene, action, outcome, fallback_message):
+    if client is None:
+        return fallback_message
 
-    # if client is None:
-    #     return fallback_message
-
+    inventory_text = ", ".join(st.session_state.inventory)
     
-#    prompt = f"""
+   prompt = f"""
+You are a storyteller for a sea disaster adventure game, inspired by the Titanic disaster, called Escape The Disaster.
 
+Player: {st.session_state.player_name}
+Scene: {scene}
+Health: {st.session_state.health} / {st.session_state.max_health}
+Inventory: {inventory_text}
 
-# Player: 
-# Room: 
-# Health / Energy: 
-# Inventory: 
+Action: {action}
+Outcome: {outcome}
 
-# Action:
-# {action}
+Describe what happens in 30-50 words.
 
-# Outcome:
-# {outcome}
+# Constraints
+Do not change health or inventory.
+Do not introduce new choices.
+Do not change the outcome.
+Use atmospheric, descriptive language with urgency and drama where necessary.
+Use second person.
 
-# Describe what happens in 30-50 words.
-
-##This is where you can you extra contraints such as:
-
-# Do not change health or inventory.
-# Do not introduce new choices.
-
-
+"""
     try:
         interaction = client.interactions.create(
             model="gemini-3.5-flash-lite",
