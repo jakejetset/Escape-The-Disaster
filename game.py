@@ -228,6 +228,8 @@ def show_result():
 
     if kind == "item":
         st.success(f"🎒 NEW ITEM: {value}")
+        if "item" not in st.session_state.inventory:
+            st.session_state.inventory.append("item")
     elif kind == "damage":
         st.error(f"💔 DAMAGE: You lose {value} health.")
     elif kind == "heal":
@@ -395,7 +397,7 @@ else:
                     outcome = "The player chooses to leave both items."
                     story = generate_story("The Engine Room", "decides to leave both items behind", outcome, "The player leaves empty-handed, clearly underestimating the severity of the situation.")
                     take_damage(5)
-                    set_result("failure", story)
+                    set_result("damage", story)
                     st.rerun()
         else:
             show_result()
