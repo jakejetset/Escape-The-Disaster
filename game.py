@@ -96,24 +96,27 @@ def show_continue_button(text = "Continue"):
     if st.button(text):
         continue_game()
 
-def add_item(item):
-    if item not in st.session_state.inventory:
-        st.session_state.inventory.append(item)
-
 # ------------------------------------------------
 # SECTION 3 — PLAYER HELPERS
 
 # ------------------------------------------------
-# def take_damage(amount):
+def take_damage(amount):
+    st.session_state.health -= amount
 
-# def heal_player(amount):
+def heal_player(amount):
+    st.session_state.health += amount
 
-# def add_item(item):
+def add_item(item):
+    if item not in st.session_state.inventory:
+        st.session_state.inventory.append(item)
  
-# def has_item(item):
+def has_item(item):
+    if item in st.session_state.inventory:
+        st.write("You already have this item.")
    
-# def remove_item(item):
-
+def remove_item(item):
+    if item in st.session_state.inventory:
+        st.session_state.inventory.remove(item)
 
 
 # ------------------------------------------------
@@ -251,19 +254,13 @@ if not st.session_state.game_started:
         else:
             st.warning("Please enter your name first.")
 
-else:
-    show_player_info()
-    scene = get_current_scene()
-
-
 
 # ------------------------------------------------
 # SECTION 8 — MAIN GAME
-
 # ------------------------------------------------
 else:
-     #The game will start/ carry on from here
-
+    show_player_info()
+    scene = get_current_scene()
 
     if st.session_state.health <= 0:
        #Game-over check: if health is zero, stop the game.
@@ -275,7 +272,7 @@ else:
 # SCENE 1
 # =====================================
 
-    if room == "":
+    if room == "cabin":
         #introduce the room (maybe using a function like show_room()?)
         #check if they havent completed the room
         # if not st.session_state.action_complete:
