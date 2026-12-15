@@ -309,18 +309,44 @@ else:
 # =====================================
 # SCENE 2 - The Corridor
 # =====================================
-   
     elif scene == "corridor":
+        show_room("The Corridor", "\nYou go out into the corridor. Everyone is standing around wondering what's going on. There is an officer trying to direct people.")
+        st.image = ("images/The-Corridor.jpeg")
+        if not st.session_state.action_complete:
+            left, middle, right = st.columns(3)
+            with left:
+                if st.button("Ask the other passengers."):
+                    outcome = "You go up to some other passengers and ask them what's happening."
+                    story = generate_story("The Corridor", "talk to some other passengers in the corridor", outcome, "You have wasted time - they know nothing either.")
+                    take_damage(10)
+                    set_result("failure", story)
+                    st.rerun()
+            with middle:
+                if st.button("Keep looking yourself."):
+                    outcome = "You decide to keep looking around by yourself."
+                    story = generate_story("The Corridor", "ignore the other passengers and the officer and keep investigating by yourself", outcome, "You have wasted time - you don't know where to look or what to look for.")
+                    take_damage(20)
+                    set_result("failure", story)
+                    st.rerun()
+            with right:
+                if st.button("Listen to the officer"):
+                    outcome = "You approach the officer and ask what's going on."
+                    story = generate_story("The Corridor", "talk to the officer and ask what's going on", outcome, "You learn that the ship might be sinking.")
+                    set_result("success", story)
+                    st.rerun()
+        else:
+            show_result()
+            show_continue_button()
+                    
      
 # =====================================
 # SCENE 3 - The Dining Hall
 # =====================================
-
     elif scene == "dining_hall":
+
 # =====================================
 # SCENE 4 - The Engine Room
 # =====================================
-  
     elif scene == "engine_room":
       
 # =====================================
