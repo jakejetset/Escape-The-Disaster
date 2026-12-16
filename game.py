@@ -43,12 +43,12 @@ def start_game(name):
    st.session_state.has_spanner = False
    st.session_state.inventory = []
    st.session_state.scenes = [
+       "cabin",
+       "corridor",
+       "dining_hall",
        "engine_room",
        "ballroom",
-       "dining_hall",
        "deck",
-       "cabin",
-       "bridge",
        "lifeboat"
    ]
    st.session_state.scene_number = 0
@@ -56,11 +56,21 @@ def start_game(name):
    st.session_state.result_message = ""
    st.session_state.result_value = ""
    st.session_state.action_complete = False
+   st.session_state.lifeboat_choice = None
+   st.session_state.lifeboat_roll = None
+   st.session_state.game_over = False
 
 # Function - Restarting The Game
 def restart_game():
     st.session_state.clear()
     st.rerun()
+
+def show_game_over():
+    st.error("You went down with the ship!")
+    st.image = ("images/Going-Down-With-The-Ship.jpeg")
+    if st.button("🔄 Play Again", key="game_over_restart"):
+        restart_game()
+    st.stop()
 
 # Function - Getting The Current Scene
 def get_current_scene():
@@ -78,7 +88,7 @@ def continue_game():
 
 # Functions - Results
 def set_result(result_type, message, value=""):
-   """Save the outcome so it remains visible after a rerun."""
+    """Save the outcome so it remains visible after a rerun."""
     st.session_state.result_type = result_type
     st.session_state.result_message = message
     st.session_state.result_value = value
@@ -116,8 +126,7 @@ def add_item(item):
         st.session_state.inventory.append(item)
  
 def has_item(item):
-    if item in st.session_state.inventory:
-        st.write("You already have this item.")
+    return item in st.session_state.inventory
    
 def remove_item(item):
     if item in st.session_state.inventory:
@@ -194,6 +203,7 @@ def roll_dice():
     return result
 
 def show_death_animation():
+    st.image = ("images/Going-Down-With-The-Ship.jpeg")
     display = st.empty()
 
     for frame in ["💔", "🪦", "💀"]:
@@ -201,6 +211,24 @@ def show_death_animation():
         time.sleep(0.25)
 
     st.error("Game Over!")
+    st.session_state.game_over = True
+    st.rerun()
+
+def roll_for_lifeboat_survival():
+    if st.session_state.lifeboat_roll is None:
+        if st.button("Roll the dice...", key="lifeboat_survival_roll"):
+            st.session_state.lifeboat_roll = roll_dice()
+
+    result = st.session_state.lifeboat_roll
+    if result is None:
+        return
+
+    if result >= 4:
+        st.success(f"You rolled {result}. You Escaped The Disaster!")
+        st.image = ("images/Successfully-Escaped-The-Disaster.jpeg")
+    else:
+        show_death_animation()
+        st.image = ("images/Going-Down-With-The-Ship.jpeg")
 
 # ------------------------------------------------
 # SECTION 6 — DISPLAY FUNCTIONS
@@ -274,6 +302,10 @@ if not st.session_state.game_started:
 # ------------------------------------------------
 else:
     show_player_info()
+    if st.session_state.game_over:
+        show_game_over()
+        
+
     scene = get_current_scene()
 
     if st.session_state.health <= 0:
@@ -302,13 +334,8 @@ else:
                 if st.button("🔊 Wait for an announcement."):
                     outcome = "You choose to wait and see if an announcement comes."
                     story = generate_story("The Cabin", "wait and see if there is an announcement about what's going on", outcome, "You stay in your cabin.")
-                    set_result("failure", story)
-                    st.stop()
+                    st.write(story)
                     show_death_animation()
-
-                    st.divider()
-                    if st.button("🔄 Play Again"):
-                        restart_game()
                     
         
 # =====================================
@@ -446,17 +473,40 @@ else:
                 if st.button("Take the last seat in Lifeboat 1."):
                     outcome = "The player chooses Lifeboat 1."
                     story = generate_story("The Deck", "chooses Lifeboat 1 which has 1 seat left", outcome, "The player gets into Lifeboat 1.")
-                    set_result("success", story)
-                    st.rerun()
+                    st.session_state.lifeboat_choice = 1
+                    set_result("success", "You board Lifeboat 1.")
             with right:
                 if st.button("Wait to be first in Lifeboat 2 "):
                     outcome = "The player chooses to wait for Lifeboat 2."
                     story = generate_story("The Deck", "waits to be first into Lifeboat 2", outcome, "The player waits for Lifeboat 2.")
-                    set_result("success", story)
-                    st.rerun()
+                    st.session_state.lifeboat_choice = 2
+                    set_result("success", "You board Lifeboat 2.")
+        else:
+            show_result()
+            show_continue_button()
 
 
 # =====================================
 # SCENE 7 - The Lifeboat
 # =====================================
     elif scene == "lifeboat":
+        if st.session_state.lifeboat_choice == 1:
+            show_room("The Lifeboat", "You're relieved to get a seat in a lifeboat. \n\nHowever, your relief is short-lived...\n\nYou are too heavy for the lifeboat with the items in your inventory!")
+            st.image = ("images/The-Lifeboat.jpeg")
+            st.write("However, you have a last chance to Escape The Disaster. \n\nRoll a dice to see if throwing your inventory overboard makes a difference. \nYou need a 4 or higher to survive!")
+            roll_for_lifeboat_survival()
+        elif st.session_state.lifeboat_choice == 2:
+            show_room("The Lifeboat", "You're relieved to get a seat in a lifeboat. \n\nHowever, your relief is short-lived...\n\nYou are first in the lifeboat and there is a problem with the winch!")
+            st.image = ("images/The-Lifeboat.jpeg")
+            st.write("\n\nHowever, you have a last chance to Escape The Disaster. \n\nYou can roll a dice if you have the hammer. \nYou need a 4 or higher to survive!")
+            if has_item("Hammer"):
+                roll_for_lifeboat_survival()
+            else:
+                st.write("Unfortunately, you don't have the hammer!")
+                show_death_animation()
+
+    else:
+        st.error("You didn't choose a lifeboat!")
+        show_death_animation()
+
+st.divider()
