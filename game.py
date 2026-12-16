@@ -438,7 +438,23 @@ else:
 # SCENE 6 - The Deck
 # =====================================
     elif scene == "deck":
-        show_room("The Deck")
+        show_room("The Deck", "You now start to panic more and head up top to the deck. \n\nYou know there must be lifeboats and need to find them! \n\nAfter dashing around the deck you find the queues for the lifeboats.\n\nYou finally arrive at the front of the queue.")
+        st.image = ("images/The-Deck.jpeg")
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("Take the last seat in Lifeboat 1."):
+                    outcome = "The player chooses Lifeboat 1."
+                    story = generate_story("The Deck", "chooses Lifeboat 1 which has 1 seat left", outcome, "The player gets into Lifeboat 1.")
+                    set_result("success", story)
+                    st.rerun()
+            with right:
+                if st.button("Wait to be first in Lifeboat 2 "):
+                    outcome = "The player chooses to wait for Lifeboat 2."
+                    story = generate_story("The Deck", "waits to be first into Lifeboat 2", outcome, "The player waits for Lifeboat 2.")
+                    set_result("success", story)
+                    st.rerun()
+
 
 # =====================================
 # SCENE 7 - The Lifeboat
