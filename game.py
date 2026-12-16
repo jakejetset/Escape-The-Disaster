@@ -407,12 +407,38 @@ else:
 # SCENE 5 - The Ballroom
 # =====================================
     elif scene == "ballroom":
-        show_room("The Ballroom")
+        show_room("The Ballroom", "\nYou find the ballroom and look around to see if there is anything useful. \nIt's somewhat chaotic and you feel the impending doom!\n\nYou notice a half-empty toolbox in a corner.")
+        st.image = ("images/The-Ballroom.jpeg")
+        if not st.session_state.action_complete:
+            left, middle, right = st.columns(3)
+            with left:
+                if st.button("Take the spanner."):
+                    outcome = "The player takes the spanner."
+                    story = generate_story("The Ballroom", "decides to take the spanner", outcome, "The player picks up the spanner and takes it with him.")
+                    set_result("item", "You have collected a spanner.", "Spanner")
+                    st.rerun()
+            with middle:
+                if st.button("Swap the heavy hammer for the spanner"):
+                    outcome = "The player takes the spanner and leaves the hammer behind."
+                    story = generate_story("The Ballroom", "decides to take the spanner and leave the hammer", outcome, "The player decides to take the spanner and leave the hammer behind to save space and weight")
+                    set_result("item", "You have swapped the spanner for the hammer.", "Spanner")
+                    remove_item("Hammer")
+                    st.rerun()
+            with right:
+                if st.button("Leave the spanner."):
+                    outcome = "The player ignores the spanner."
+                    story = generate_story("The Ballroom", "decides to ignore the spanner", outcome, "The player chooses not to take the spanner.")
+                    set_result("success", story)
+                    st.rerun()
+        else:
+            show_result()
+            show_continue_button()
        
 # =====================================
 # SCENE 6 - The Deck
 # =====================================
     elif scene == "deck":
+        show_room("The Deck")
 
 # =====================================
 # SCENE 7 - The Lifeboat
