@@ -10,8 +10,11 @@ import os
 import random 
 import streamlit as st
 import time
+from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
+
+IMAGE_DIR = Path(__file__).parent / "images"
 
 if load_dotenv is not None:
     load_dotenv()
@@ -59,6 +62,7 @@ def start_game(name):
    st.session_state.lifeboat_choice = None
    st.session_state.lifeboat_roll = None
    st.session_state.game_over = False
+   st.session_state.game_over_message = ""
 
 # Function - Restarting The Game
 def restart_game():
@@ -67,7 +71,9 @@ def restart_game():
 
 def show_game_over():
     st.error("You went down with the ship!")
-    st.image = ("images/Going-Down-With-The-Ship.jpeg")
+    if st.session_state.game_over_message:
+        st.write(st.session_state.game_over_message)
+    st.image(IMAGE_DIR / "Going-Down-With-The-Ship.jpeg")
     if st.button("🔄 Play Again", key="game_over_restart"):
         restart_game()
     st.stop()
@@ -202,15 +208,14 @@ def roll_dice():
     st.caption(f"You rolled a {result}")
     return result
 
-def show_death_animation():
-    st.image = ("images/Going-Down-With-The-Ship.jpeg")
+def show_death_animation(message=""):
     display = st.empty()
 
     for frame in ["💔", "🪦", "💀"]:
         display.markdown(f"# {frame}")
         time.sleep(0.25)
 
-    st.error("Game Over!")
+    st.session_state.game_over_message = message
     st.session_state.game_over = True
     st.rerun()
 
@@ -225,10 +230,10 @@ def roll_for_lifeboat_survival():
 
     if result >= 4:
         st.success(f"You rolled {result}. You Escaped The Disaster!")
-        st.image = ("images/Successfully-Escaped-The-Disaster.jpeg")
+        st.image(IMAGE_DIR / "Successfully-Escaped-The-Disaster.jpeg")
     else:
-        show_death_animation()
-        st.image = ("images/Going-Down-With-The-Ship.jpeg")
+        show_death_animation(f"You rolled {result}. You needed at least 4 to survive.")
+  
 
 # ------------------------------------------------
 # SECTION 6 — DISPLAY FUNCTIONS
@@ -281,9 +286,8 @@ def show_continue_button(text="Continue"):
 if "game_started" not in st.session_state:
     st.session_state.game_started = False
 
-st.image = ("images/Start-Screen.jpeg")
-
 if not st.session_state.game_started:
+    st.image(IMAGE_DIR / "Start-Screen.jpeg")
     st.write("Welcome! Can You Escape The Disaster and Make It To The Lifeboat? ")
 
     st.subheader("Choose Your Character: ")
@@ -320,7 +324,7 @@ else:
 
     if scene == "cabin":
         show_room("🚢 The Cabin", "\n📢 You wake up in your cabin to a loud whirring noise and what sounds like a hand bell. ")
-        st.image = ("images/The-Cabin.jpeg")
+        st.image(IMAGE_DIR / "The-Cabin.jpeg")
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
@@ -334,16 +338,17 @@ else:
                 if st.button("🔊 Wait for an announcement."):
                     outcome = "You choose to wait and see if an announcement comes."
                     story = generate_story("The Cabin", "wait and see if there is an announcement about what's going on", outcome, "You stay in your cabin.")
-                    st.write(story)
-                    show_death_animation()
-                    
+                    show_death_animation(story)
+        else:
+            show_result()
+            show_continue_button()
         
 # =====================================
 # SCENE 2 - The Corridor
 # =====================================
     elif scene == "corridor":
         show_room("The Corridor", "\nYou go out into the corridor. Everyone is standing around wondering what's going on. There is an officer trying to direct people.")
-        st.image = ("images/The-Corridor.jpeg")
+        st.image(IMAGE_DIR / "The-Corridor.jpeg")
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
@@ -376,7 +381,7 @@ else:
 # =====================================
     elif scene == "dining_hall":
         show_room("The Dining Hall", "\nYou enter the dining hall. \nSome passengers are still eating. \nOthers are wondering what's happening too.")
-        st.image = ("images/The-Dining-Hall.jpeg")
+        st.image(IMAGE_DIR / "The-Dining-Hall.jpeg")
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
@@ -403,7 +408,7 @@ else:
 # =====================================
     elif scene == "engine_room":
         show_room("The Engine Room", "\nYou have headed down to the engine room to see why the ship isn't moving anymore.")
-        st.image = ("images/The-Engine-Room.jpeg")
+        st.image(IMAGE_DIR / "The-Engine-Room.jpeg")
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
@@ -435,7 +440,7 @@ else:
 # =====================================
     elif scene == "ballroom":
         show_room("The Ballroom", "\nYou find the ballroom and look around to see if there is anything useful. \nIt's somewhat chaotic and you feel the impending doom!\n\nYou notice a half-empty toolbox in a corner.")
-        st.image = ("images/The-Ballroom.jpeg")
+        st.image(IMAGE_DIR / "The-Ballroom.jpeg")
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
@@ -466,7 +471,7 @@ else:
 # =====================================
     elif scene == "deck":
         show_room("The Deck", "You now start to panic more and head up top to the deck. \n\nYou know there must be lifeboats and need to find them! \n\nAfter dashing around the deck you find the queues for the lifeboats.\n\nYou finally arrive at the front of the queue.")
-        st.image = ("images/The-Deck.jpeg")
+        st.image(IMAGE_DIR / "The-Deck.jpeg")
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
@@ -474,13 +479,13 @@ else:
                     outcome = "The player chooses Lifeboat 1."
                     story = generate_story("The Deck", "chooses Lifeboat 1 which has 1 seat left", outcome, "The player gets into Lifeboat 1.")
                     st.session_state.lifeboat_choice = 1
-                    set_result("success", "You board Lifeboat 1.")
+                    set_result("success", story)
             with right:
                 if st.button("Wait to be first in Lifeboat 2 "):
                     outcome = "The player chooses to wait for Lifeboat 2."
                     story = generate_story("The Deck", "waits to be first into Lifeboat 2", outcome, "The player waits for Lifeboat 2.")
                     st.session_state.lifeboat_choice = 2
-                    set_result("success", "You board Lifeboat 2.")
+                    set_result("success", story)
         else:
             show_result()
             show_continue_button()
@@ -492,21 +497,19 @@ else:
     elif scene == "lifeboat":
         if st.session_state.lifeboat_choice == 1:
             show_room("The Lifeboat", "You're relieved to get a seat in a lifeboat. \n\nHowever, your relief is short-lived...\n\nYou are too heavy for the lifeboat with the items in your inventory!")
-            st.image = ("images/The-Lifeboat.jpeg")
+            st.image(IMAGE_DIR / "The-Lifeboat.jpeg")
             st.write("However, you have a last chance to Escape The Disaster. \n\nRoll a dice to see if throwing your inventory overboard makes a difference. \nYou need a 4 or higher to survive!")
             roll_for_lifeboat_survival()
         elif st.session_state.lifeboat_choice == 2:
             show_room("The Lifeboat", "You're relieved to get a seat in a lifeboat. \n\nHowever, your relief is short-lived...\n\nYou are first in the lifeboat and there is a problem with the winch!")
-            st.image = ("images/The-Lifeboat.jpeg")
+            st.image(IMAGE_DIR / "The-Lifeboat.jpeg")
             st.write("\n\nHowever, you have a last chance to Escape The Disaster. \n\nYou can roll a dice if you have the hammer. \nYou need a 4 or higher to survive!")
             if has_item("Hammer"):
                 roll_for_lifeboat_survival()
             else:
-                st.write("Unfortunately, you don't have the hammer!")
-                show_death_animation()
+                show_death_animation("Unfortunately, you don't have the hammer.")
 
     else:
-        st.error("You didn't choose a lifeboat!")
-        show_death_animation()
+        show_death_animation("You didn't choose a lifeboat.")
 
 st.divider()
