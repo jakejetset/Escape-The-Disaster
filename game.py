@@ -95,6 +95,8 @@ def continue_game():
 # Functions - Results
 def set_result(result_type, message, value=""):
     """Save the outcome so it remains visible after a rerun."""
+    if result_type == "item" and value:
+        add_item(value)
     st.session_state.result_type = result_type
     st.session_state.result_message = message
     st.session_state.result_value = value
@@ -261,8 +263,6 @@ def show_result():
 
     if kind == "item":
         st.success(f"🎒 NEW ITEM: {value}")
-        if "item" not in st.session_state.inventory:
-            st.session_state.inventory.append("item")
     elif kind == "damage":
         st.error(f"💔 DAMAGE: You lose {value} health.")
     elif kind == "heal":
@@ -288,7 +288,7 @@ if "game_started" not in st.session_state:
 
 if not st.session_state.game_started:
     st.image(IMAGE_DIR / "Start-Screen.jpeg")
-    st.write("Welcome! Can You Escape The Disaster and Make It To The Lifeboat? ")
+    st.write("Welcome! Can You Escape The Disaster and Make It To A Lifeboat?")
 
     st.subheader("Choose Your Character: ")
     entered_name = st.text_input("What is your name? ")
@@ -453,8 +453,8 @@ else:
                 if st.button("Swap the heavy hammer for the spanner"):
                     outcome = "The player takes the spanner and leaves the hammer behind."
                     story = generate_story("The Ballroom", "decides to take the spanner and leave the hammer", outcome, "The player decides to take the spanner and leave the hammer behind to save space and weight")
-                    set_result("item", "You have swapped the spanner for the hammer.", "Spanner")
                     remove_item("Hammer")
+                    set_result("item", "You have swapped the spanner for the hammer.", "Spanner")
                     st.rerun()
             with right:
                 if st.button("Leave the spanner."):
