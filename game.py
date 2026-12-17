@@ -19,7 +19,6 @@ IMAGE_DIR = Path(__file__).parent / "images"
 if load_dotenv is not None:
     load_dotenv()
 
-
 api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key and genai is not None else None
 
