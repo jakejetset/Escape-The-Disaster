@@ -24,7 +24,6 @@ client = genai.Client(api_key=api_key) if api_key and genai is not None else Non
 
 st.set_page_config(page_title="Escape The Disaster", page_icon= "🛟", layout="centered")
 
-
 # ------------------------------------------------
 # SECTION 2 — GAME SETUP AND NAVIGATION
 # ------------------------------------------------
