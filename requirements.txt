@@ -1,3 +1,7 @@
 streamlit
 google-genai
 python-dotenv
+pathlib
+time
+os
+random
