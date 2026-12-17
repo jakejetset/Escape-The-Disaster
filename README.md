@@ -18,8 +18,6 @@ Explore seven scenes aboard a sinking ship. Each decision can affect your health
 - Roll a six-sided die for a final chance to survive: **4, 5, or 6 means escape**.
 - Restart after a game over and try a different path.
 
-> 🛠️ **Tip:** The Lifeboat 2 ending requires the Hammer. Keep an eye on your inventory!
-
 ## 🚀 Run it locally
 
 Open a terminal in the project folder and run:
