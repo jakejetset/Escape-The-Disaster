@@ -24,7 +24,6 @@ api_key = os.getenv("GEMINI_API_KEY")
 client = genai.Client(api_key=api_key) if api_key and genai is not None else None
 
 st.set_page_config(page_title="Escape The Disaster", page_icon= "🛟", layout="centered")
-st.title("Escape The Disaster")
 
 
 # ------------------------------------------------
@@ -121,13 +120,15 @@ def show_continue_button(text = "Continue"):
 
 # ------------------------------------------------
 # SECTION 3 — PLAYER HELPERS
-
 # ------------------------------------------------
 def take_damage(amount):
     st.session_state.health -= amount
 
 def heal_player(amount):
-    st.session_state.health += amount
+    st.session_state.health = min(
+        st.session_state.health + amount,
+        st.session_state.max_health,
+    )
 
 def add_item(item):
     if item not in st.session_state.inventory:
