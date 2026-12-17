@@ -69,7 +69,7 @@ def restart_game():
     st.rerun()
 
 def show_game_over():
-    st.error("You went down with the ship!")
+    st.error("⚓️ You went down with the ship!")
     if st.session_state.game_over_message:
         st.write(st.session_state.game_over_message)
     st.image(IMAGE_DIR / "Going-Down-With-The-Ship.jpeg")
@@ -224,7 +224,7 @@ def show_death_animation(message=""):
 
 def roll_for_lifeboat_survival():
     if st.session_state.lifeboat_roll is None:
-        if st.button("Roll the dice...", key="lifeboat_survival_roll"):
+        if st.button("🎲 Roll the dice...", key="lifeboat_survival_roll"):
             st.session_state.lifeboat_roll = roll_dice()
 
     result = st.session_state.lifeboat_roll
@@ -353,21 +353,21 @@ else:
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
-                if st.button("Ask the other passengers."):
+                if st.button("💬 Ask the other passengers."):
                     outcome = "You go up to some other passengers and ask them what's happening."
                     story = generate_story("The Corridor", "talk to some other passengers in the corridor", outcome, "You have wasted time - they know nothing either.")
                     take_damage(10)
                     set_result("failure", story)
                     st.rerun()
             with middle:
-                if st.button("Keep looking yourself."):
+                if st.button("🔎 Keep looking yourself."):
                     outcome = "You decide to keep looking around by yourself."
                     story = generate_story("The Corridor", "ignore the other passengers and the officer and keep investigating by yourself", outcome, "You have wasted time - you don't know where to look or what to look for.")
                     take_damage(20)
                     set_result("failure", story)
                     st.rerun()
             with right:
-                if st.button("Listen to the officer"):
+                if st.button("👂 Listen to the officer"):
                     outcome = "You approach the officer and ask what's going on."
                     story = generate_story("The Corridor", "talk to the officer and ask what's going on", outcome, "You learn that the ship might be sinking.")
                     set_result("success", story)
@@ -386,14 +386,14 @@ else:
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
-                if st.button("Stop and grab something to eat."):
+                if st.button("😋 Stop and grab something to eat."):
                     outcome = "The player stops to eat some food."
                     story = generate_story("The Dining Hall", "stop quickly for some food because you haven't eaten yet", outcome, "You feel better after some food and stronger.")
                     heal_player(10)
                     set_result("success", story)
                     st.rerun()
             with right:
-                if st.button("Keep going!"):
+                if st.button("➡️ Keep going!"):
                     outcome = "The player ignores the food in a panic and keep going."
                     story = generate_story("The Dining Hall", "ignore the food in a panic to escape", outcome, "You feel weak - so much running on an empty stomach.")
                     take_damage(15)
@@ -413,17 +413,17 @@ else:
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
-                if st.button("Take the screwdriver."):
+                if st.button("🪛 Take the screwdriver."):
                     outcome = "The player puts the screwdriver in their pocket."
                     story = generate_story("The Engine Room", "puts screwdriver in pocket", outcome, "The screwdriver sticks in your leg when you run and you start bleeding.")
                     take_damage(15)
                     set_result("item", "You have picked up the screwdriver.", "Screwdriver")
                     st.rerun()
             with middle:
-                if st.button("Take the hammer."):
+                if st.button("🔨 Take the hammer."):
                     outcome = "The player puts the hammer in their pocket."
                     story = generate_story("The Engine Room", "puts hammer in pocket", outcome, "The player has a useful tool.")
-                    set_result("item", "You have picked up the hammer - that could be useful!", "Hammer")
+                    set_result("item", "You have picked up the hammer - that could be useful!", "🔨 Hammer")
                     st.rerun()
             with right:
                 if st.button("Leave both."):
@@ -445,17 +445,17 @@ else:
         if not st.session_state.action_complete:
             left, middle, right = st.columns(3)
             with left:
-                if st.button("Take the spanner."):
+                if st.button("🔧 Take the spanner."):
                     outcome = "The player takes the spanner."
                     story = generate_story("The Ballroom", "decides to take the spanner", outcome, "The player picks up the spanner and takes it with him.")
-                    set_result("item", "You have collected a spanner.", "Spanner")
+                    set_result("item", "You have collected a spanner.", "🔧 Spanner")
                     st.rerun()
             with middle:
-                if st.button("Swap the heavy hammer for the spanner"):
+                if st.button("🛠 Swap the heavy hammer for the spanner"):
                     outcome = "The player takes the spanner and leaves the hammer behind."
                     story = generate_story("The Ballroom", "decides to take the spanner and leave the hammer", outcome, "The player decides to take the spanner and leave the hammer behind to save space and weight")
                     remove_item("Hammer")
-                    set_result("item", "You have swapped the spanner for the hammer.", "Spanner")
+                    set_result("item", "You have swapped the spanner for the hammer.", "🔧 Spanner")
                     st.rerun()
             with right:
                 if st.button("Leave the spanner."):
@@ -476,13 +476,13 @@ else:
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
-                if st.button("Take the last seat in Lifeboat 1."):
+                if st.button("🚣 Take the last seat in Lifeboat 1."):
                     outcome = "The player chooses Lifeboat 1."
                     story = generate_story("The Deck", "chooses Lifeboat 1 which has 1 seat left", outcome, "The player gets into Lifeboat 1.")
                     st.session_state.lifeboat_choice = 1
                     set_result("success", story)
             with right:
-                if st.button("Wait to be first in Lifeboat 2 "):
+                if st.button("🛶 Wait to be first in Lifeboat 2."):
                     outcome = "The player chooses to wait for Lifeboat 2."
                     story = generate_story("The Deck", "waits to be first into Lifeboat 2", outcome, "The player waits for Lifeboat 2.")
                     st.session_state.lifeboat_choice = 2
